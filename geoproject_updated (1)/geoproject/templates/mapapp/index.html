@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peta Geometri - Django</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="{% static 'mapapp/css/style.css' %}">
+</head>
+<body>
+
+{% csrf_token %}
+
+<div class="app">
+  <aside class="sidebar">
+    <h1>Peta Geometri</h1>
+
+    <section class="panel">
+      <h2>Tambah Data</h2>
+      <form id="feature-form">
+        <label for="f-name">Label / Nama</label>
+        <input type="text" id="f-name" placeholder="Contoh: Kantor Pusat" required>
+
+        <label for="f-type">Tipe Geometri</label>
+        <select id="f-type">
+          <option value="point">Point</option>
+          <option value="polyline">Polyline</option>
+          <option value="polygon">Polygon</option>
+        </select>
+
+        <div id="f-category-field">
+          <label for="f-category">Kategori</label>
+          <select id="f-category">
+            <option value="musholla">Musholla / Masjid</option>
+            <option value="rumah_sakit">Rumah Sakit</option>
+            <option value="sekolah">Sekolah</option>
+            <option value="kantor">Kantor</option>
+            <option value="umum" selected>Umum / Lainnya</option>
+          </select>
+        </div>
+
+        <label for="f-color">Warna</label>
+        <input type="color" id="f-color" value="#4fa8d8">
+
+        <label for="f-coords">
+          Koordinat (satu baris = <code>latitude,longitude</code>)
+        </label>
+        <textarea id="f-coords" rows="4" placeholder="-6.200000,106.816666" required></textarea>
+        <p class="hint" id="f-hint">Point hanya butuh 1 baris koordinat.</p>
+
+        <button type="submit" id="f-submit-btn">Tambah ke Peta</button>
+        <button type="button" id="f-cancel-btn" style="display:none;">Batal Edit</button>
+        <p class="error" id="f-error"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Tampilkan di Peta</h2>
+      <div class="filter">
+        <label><input type="checkbox" class="type-filter" value="point" checked> Point</label>
+        <label><input type="checkbox" class="type-filter" value="polyline" checked> Polyline</label>
+        <label><input type="checkbox" class="type-filter" value="polygon" checked> Polygon</label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Filter Kategori</h2>
+      <div class="filter">
+        <label><input type="checkbox" class="category-filter" value="musholla" checked> <span class="swatch cat-musholla"></span> Musholla / Masjid</label>
+        <label><input type="checkbox" class="category-filter" value="rumah_sakit" checked> <span class="swatch cat-rumah_sakit"></span> Rumah Sakit</label>
+        <label><input type="checkbox" class="category-filter" value="sekolah" checked> <span class="swatch cat-sekolah"></span> Sekolah</label>
+        <label><input type="checkbox" class="category-filter" value="kantor" checked> <span class="swatch cat-kantor"></span> Kantor</label>
+        <label><input type="checkbox" class="category-filter" value="umum" checked> <span class="swatch cat-umum"></span> Umum / Lainnya</label>
+      </div>
+    </section>
+
+    <section class="panel list-panel">
+      <h2>Daftar Data</h2>
+      <ul id="feature-list"></ul>
+    </section>
+  </aside>
+
+  <main class="map-wrap">
+    <div id="map"></div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const API_LIST_URL = "{% url 'api_features' %}";
+  // URL pola untuk hapus per-id, dibangun manual di JS (Django tak render angka dinamis di template)
+  const API_DETAIL_BASE = "{% url 'api_features' %}";
+</script>
+<script src="{% static 'mapapp/js/map.js' %}?v=4"></script>
+</body>
+</html>
